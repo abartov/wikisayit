@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Authors:
+* Amire80
 * Psychoslave
 -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
@@ -103,10 +104,10 @@
   <string name="recovery_tag_link_failed">Short status tag on a recording in the Recovery mode results: adding the link failed.</string>
   <string name="recovery_tag_unresolved">Short status tag on a recording in the Recovery mode results: the app could not tell where to link it.</string>
   <string name="recovery_run_again_button">Button that runs the Recovery mode check again.</string>
-  <string name="source_name_paste">Lowercase name of the list source, inserted as parameter 1 into the step heading \'Step 3 of 4 — ...\'. Refers to a list the user typed or pasted.</string>
-  <string name="source_name_query">Name of the list source, inserted as parameter 1 into the step heading \'Step 3 of 4 — ...\'.</string>
-  <string name="source_name_category">Name of the list source, inserted as parameter 1 into the step heading \'Step 3 of 4 — ...\'.</string>
-  <string name="form_step_kicker">Small heading on the screen where the user fills in the chosen list source. Parameter 1 is the name of the source: \'your own list\', \'Wikidata query\' or \'Wikipedia category\' (translated separately).</string>
+  <string name="source_name_paste">Lowercase name of the list source, inserted as parameter 1 into the step heading {{msg-wm|Wiki-say-it-form step kicker}}\n\nRefers to a list the user typed or pasted.</string>
+  <string name="source_name_query">Name of the list source, inserted as parameter 1 into the step heading {{msg-wm|Wiki-say-it-form step kicker}}</string>
+  <string name="source_name_category">Name of the list source, inserted as parameter 1 into the step heading in {{msg-wm|Wiki-say-it-form step kicker}}.</string>
+  <string name="form_step_kicker">Small heading on the screen where the user fills in the chosen list source. Parameter 1 is the name of the source:\n* {{msg-wm|Wiki-say-it-source paste title}}\n* {{msg-wm|Wiki-say-it-source name query}}\n* {{msg-wm|Wiki-say-it-source name category}}</string>
   <string name="form_title_paste">Headline on the screen for typing or pasting your own list of words.</string>
   <string name="form_title_query">Headline on the screen for pasting a Wikidata SPARQL query.</string>
   <string name="form_title_category">Headline on the screen for entering a Wikipedia category name.</string>
@@ -198,7 +199,7 @@
   <string name="recording_manual_stop">Button in manual mode that stops recording.</string>
   <string name="recording_manual_next">Button in manual mode that moves on to the next word.</string>
   <string name="mic_blocked_title">Headline shown when the app has no permission to use the microphone.</string>
-  <string name="mic_blocked_body">Explanation shown when the microphone permission is off, reassuring the user about privacy. \'Contribute\' refers to the button that uploads the recordings.</string>
+  <string name="mic_blocked_body">Explanation shown when the microphone permission is off, reassuring the user about privacy. \"Contribute\" refers to the button that uploads the recordings, a short version of {{msg-wm|Wiki-say-it-summary contribute button}}.</string>
   <string name="mic_blocked_kicker">Small lowercase heading above the instructions for turning on the microphone permission.</string>
   <string name="mic_blocked_instructions">Path through the Android system settings to the microphone permission. Use the names Android shows in your language for these menus; keep the app name.</string>
   <string name="mic_blocked_open_settings">Button that opens the Android system settings for this app.</string>
