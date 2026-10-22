@@ -284,7 +284,7 @@
   <string name="settings_interface_language_label">انٹرفیس ٻولی</string>
   <string name="settings_interface_language_note">ترجمے translatewiki.net توں آندن۔ سڄے توں کھبے پاسے آلیاں ٻولیاں پورے انٹرفیس کوں الٹا کریندین۔</string>
   <string name="settings_silence_threshold_label">اتنی خاموشی توں بعد ریکارڈنگ بند کرو</string>
-  <string name="settings_seconds_format" fuzzy="true">%.1f s.</string>
+  <string name="settings_seconds_format" fuzzy="true">%.1f s</string>
   <string name="settings_max_list_size_label">فہرست دا ودھ توں ودھ حجم</string>
   <string name="settings_max_list_size_note">حد ٻدھیندا اے کہ SPARQL کوئری یا Wikipedia دی کیٹیگری فہرست وچ کنے اندراج ڄوڑ سڳدی اے۔ ایں توں وݙیاں کوئری LIMIT شقاں ملا کے گھٹائیاں ویندن؛ چھوٹیاں کوں اکیلا چھوڑ ݙتا ویندا اے۔</string>
   <string name="settings_skipped_label">چھوڑے ہوئے لفظ</string>

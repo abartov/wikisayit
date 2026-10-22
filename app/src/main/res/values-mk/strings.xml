@@ -36,6 +36,7 @@
   <string name="profile_explainer">Профилот е вашата сметка на Викимедија плус јазиците на кои можете да снимате.</string>
   <string name="profile_home_wikis">ризница · википодатоци</string>
   <string name="profile_new_button">+ Нов говорнички профил</string>
+  <string name="profile_footer_note">Избирањето на профил ве најавува на Ризницата и Википодатоците со таа сметка (OAuth). Не може да се снима без сметка.</string>
   <string name="profile_delete_dialog_title">Да го избришам профилов?</string>
   <string name="profile_delete_dialog_body">Ова го отстранува %1$s и неговите јазици од овој уред. Веќе подигнатите снимки не се засегнати.</string>
   <string name="profile_delete_confirm">Избриши</string>
@@ -52,6 +53,7 @@
   <string name="new_profile_username_label">Корисничко име на Викимедија</string>
   <string name="new_profile_verified_tag">Потврдено</string>
   <string name="new_profile_speaker_name_label">Име на говорникот (незадолж.)</string>
+  <string name="new_profile_speaker_name_explainer">Доколку лицето говори од друга сметка на Викимедија, додајте го неговото име тука — ќе биде вклучено во подигнатите податотечни имиња заедно со корисничкото име.</string>
   <string name="new_profile_languages_heading">На кои јазици можете да синмате</string>
   <string name="new_profile_languages_explainer">Кога ја започнувате седницата се појавуваат само овие. Додајте онолку колку што владеете.</string>
   <string name="new_profile_add_language_button">+ Додај јазик</string>
@@ -128,18 +130,33 @@
   <string name="depth_five">5 (макс.)</string>
   <string name="depth_note">Јамките се утврдуваат и прескокнуваат.</string>
   <string name="include_recorded_label">Да вклучам предмети што имаат изговори?</string>
+  <string name="list_source_build_button">Состави го списокот</string>
+  <string name="resolving_title">Споредувам со Википодатоците</string>
+  <string name="resolving_label">споредувам…</string>
+  <string name="resolving_title_query">Извршување на барањето</string>
+  <string name="resolving_explainer_query">Го извршувам вашето барање од SPARQL според Википодатоците.</string>
+  <string name="resolving_title_category">Поминување по категоријата</string>
+  <string name="disambiguation_kicker">%1$d од %2$d за решавање</string>
+  <string name="disambiguation_explainer_items">%1$d предмети на Википодатоците го делат овој натпис. Изберете го оној што ви треба — или пак снимете ги сите.</string>
+  <string name="disambiguation_explainer_lexemes">%1$d лексеми гласат исто. Изберете ја онаа што ја снимате — или пак снимете ги сите.</string>
+  <string name="disambiguation_record_all_button">Сними ги сите %1$d · изостави го зборов</string>
   <string name="list_step_kicker">Чекор 4 од 4 — списокот</string>
   <string name="list_blurb_paste">Споредено со Википодатоците.</string>
   <string name="start_button">ПОЧНИ</string>
   <string name="empty_check_complete_kicker">Проверката е завршена</string>
   <string name="empty_filtered_kicker">Ништо не недостасува</string>
   <string name="empty_filtered_title">Тука нема потребни снимки</string>
+  <string name="list_build_error_kicker">Не можев да го добијам списокот</string>
+  <string name="list_build_error_title">Нешто не е во ред</string>
+  <string name="list_build_error_body">Некои барања до Википедија или Википодатоците не успеаја, па затоа на списоков може да му недостасуваат ставки — не мора да значи дека е празен. Проверете си ја врската и обидете се повторно, или пак одберете друг список.</string>
+  <string name="list_build_partial_error_banner">Некои барања не успеаја при составувањето на списокот — може да недостасуваат ставки. Обидете се повторно ако изгледа нецелосен.</string>
   <string name="recording_counter">%1$d од %2$d</string>
   <string name="recording_countdown_ready">три</string>
   <string name="recording_countdown_set">четири</string>
   <string name="recording_countdown_go">сега!</string>
   <string name="recording_hint_speak_when_ready">говорете кога ќе сте спремни</string>
   <string name="recording_hint_silence">%1$.1f сек. тишина</string>
+  <string name="recording_hint_redo_pass">повтори снимање</string>
   <string name="recording_state_listening">слушам</string>
   <string name="recording_state_recording">вашиот глас се снима</string>
   <string name="recording_state_stopping">запирам за %1$.1f сек.</string>
@@ -156,6 +173,11 @@
   <string name="recording_manual_record">Снимај</string>
   <string name="recording_manual_stop">Запри</string>
   <string name="recording_manual_next">Следно</string>
+  <string name="mic_blocked_title">Микрофонот е исклучен</string>
+  <string name="mic_blocked_body">Вики-Кажи-Го! го снима вашиот глас и ништо друго — не снима ако нема збор на екранот, и ништо не се испраќа никаде додека не допрете на Придонесувај.</string>
+  <string name="mic_blocked_kicker">за да го вклучите</string>
+  <string name="mic_blocked_instructions">Settings → Apps → Wiki-Say-It! → Permissions → Microphone</string>
+  <string name="mic_blocked_open_settings">Отвори поставки на Андроид</string>
   <string name="mic_blocked_back">Назад на списокот со зборови</string>
   <string name="interrupted_nothing_kept">ништо не беше задржано</string>
   <string name="interrupted_why_kicker">зошто запре</string>
@@ -170,6 +192,14 @@
   <string name="summary_kicker">Седницата заврши</string>
   <string name="summary_blurb_ready">Поткастрено, дополнето со 0,2 сек. тишина од обата краја, кодирано како Ogg Vorbis. Сè уште ништо го нема напуштено вашиот телефон.</string>
   <string name="summary_nothing_to_send_kicker">нема што да се испрати</string>
+  <string name="summary_contribute_button">Придонесете на Ризницата и Википодатоците</string>
+  <string name="summary_abandon_button">Напушти седница</string>
+  <string name="summary_back_to_start_button">Назад на почеток</string>
+  <string name="summary_replay_action">Преслушај ја снимкава</string>
+  <string name="summary_rerecord_action">Пресними го зборов</string>
+  <string name="summary_abandon_dialog_title">Да ја напуштам седницава?</string>
+  <string name="summary_abandon_confirm">Избриши и излези</string>
+  <string name="summary_abandon_cancel">Продолжи со снимање</string>
   <string name="tag_item">предмет</string>
   <string name="tag_form">облик</string>
   <plurals name="summary_headline_ready">
@@ -179,6 +209,10 @@
   <plurals name="summary_headline_kept">
     <item quantity="one">задржана снимка</item>
     <item quantity="other">задржани снимки</item>
+  </plurals>
+  <plurals name="summary_abandon_dialog_body">
+    <item quantity="one">Ќе се избрише %1$d завршена снимка од овој телефон и ништо нема да се поднесе. Ова е неповратно.</item>
+    <item quantity="other">Ќе се избришат %1$d завршени снимки од овој телефон и ништо нема да се поднесе. Ова е неповратно.</item>
   </plurals>
   <string name="contribution_kicker">Придонеси</string>
   <string name="contribution_of_total">од %1$d</string>
