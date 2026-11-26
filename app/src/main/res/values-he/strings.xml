@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Authors:
+* A100Star
 * Amire80
 * Ijon
 -->
@@ -175,10 +176,11 @@
     <item quantity="many">הקלטות נשמרו</item>
     <item quantity="other">הקלטות נשמרו</item>
   </plurals>
-  <plurals name="summary_abandon_dialog_body" fuzzy="true">
-    <item quantity="one">הקלטה גמורה אחת תימחק מהטלפון הזה ולא יישלח שום דבר. אי אפשר לבטל את זה.</item>
-    <item quantity="two">שתי הקלטות גמורות יימחקו מהטלפון הזה ולא יישלח שום דבר. אי אפשר לבטל את זה.</item>
-    <item quantity="other">%1$d הקלטות גמורות יימחקו מהטלפון הזה ולא יישלח שום דבר. אי אפשר לבטל את זה.</item>
+  <plurals name="summary_abandon_dialog_body">
+    <item quantity="one">הקלטה אחת שהושלמה תימחק מהטלפון הזה, ולא יועלה דבר. אי־אפשר לבטל את הפעולה הזאת.</item>
+    <item quantity="two">שתי הקלטות שהושלמו יימחקו מהטלפון הזה, ולא יועלה דבר. אי־אפשר לבטל את הפעולה הזאת.</item>
+    <item quantity="many">%1$d הקלטות שהושלמו יימחקו מהטלפון הזה, ולא יועלה דבר. אי־אפשר לבטל את הפעולה הזאת.</item>
+    <item quantity="other">%1$d הקלטות שהושלמו יימחקו מהטלפון הזה, ולא יועלה דבר. אי־אפשר לבטל את הפעולה הזאת.</item>
   </plurals>
   <string name="contribution_kicker">תורמים</string>
   <string name="contribution_of_total">מתוך %1$d</string>
@@ -192,10 +194,11 @@
   <string name="done_commons_uploads">ההעלאות שלכם בוויקישיתוף</string>
   <string name="done_wikidata_edits">העריכות שלך בוויקינתונים</string>
   <string name="done_record_another_list">הקלטת רשימה נוספת</string>
-  <plurals name="done_headline" fuzzy="true">
-    <item quantity="one">הקלטה אחת פעילה</item>
-    <item quantity="two">שתי הקלטות פעילות</item>
-    <item quantity="other">%1$d הקלטות פעילות</item>
+  <plurals name="done_headline">
+    <item quantity="one">הקלטת הגייה אחת זמינה להאזנה</item>
+    <item quantity="two">שתי הקלטות הגייה זמינות להאזנה</item>
+    <item quantity="many">%1$d הקלטות הגייה זמינות להאזנה</item>
+    <item quantity="other">%1$d הקלטות הגייה זמינות להאזנה</item>
   </plurals>
   <string name="settings_title">הגדרות</string>
   <string name="settings_auto_use_last_profile_title">שימוש אוטומטי בפרופיל האחרון</string>
@@ -220,14 +223,16 @@
   <string name="about_purpose">אפליקציה חופשית בקוד פתוח להקלטת הגיות ותרומתן לוויקישיתוף ולוויקינתונים. בהשראת Lingua Libre; צינור ההקלטה מבוסס על LinguaRecorder.</string>
   <string name="about_credits_heading">קרדיטים</string>
   <string name="about_closing_note">ההקלטות שנתרמות על־ידיך משוחררות תחת CC0. היישום עצמו לא כולל פרסומות ולא אוסף נתוני שימוש.</string>
-  <plurals name="interrupted_stop_review" fuzzy="true">
-    <item quantity="one">עצירה וסקירה של ההקלטה שיש לי</item>
-    <item quantity="two">עצירה וסקירה של שתי ההקלטות שיש לי</item>
-    <item quantity="other">עצירה וסקירה של %1$d ההקלטות שיש לי</item>
+  <plurals name="interrupted_stop_review">
+    <item quantity="one">לעצור ולסקור את ההקלטה שלי</item>
+    <item quantity="two">לעצור ולסקור את שתי ההקלטות שלי</item>
+    <item quantity="many">לעצור ולסקור את %1$d ההקלטות שלי</item>
+    <item quantity="other">לעצור ולסקור את %1$d ההקלטות שלי</item>
   </plurals>
-  <plurals name="list_entries_found_count" fuzzy="true">
+  <plurals name="list_entries_found_count">
     <item quantity="one">נמצא פריט אחד</item>
     <item quantity="two">נמצאו שני פריטים</item>
+    <item quantity="many">נמצאו %1$d פריטים</item>
     <item quantity="other">נמצאו %1$d פריטים</item>
   </plurals>
   <plurals name="list_filtered_previously_skipped">
