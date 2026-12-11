@@ -236,7 +236,8 @@ private fun FindingRow(finding: RecoveryFinding) {
             RecoveryOutcome.LINK_ADDED -> stringResource(R.string.recovery_tag_link_added) to WsTagVariant.ACCENT
             RecoveryOutcome.LINK_FAILED -> stringResource(R.string.recovery_tag_link_failed) to WsTagVariant.OUTLINE
             RecoveryOutcome.UNRESOLVED -> stringResource(R.string.recovery_tag_unresolved) to WsTagVariant.OUTLINE
-            RecoveryOutcome.ALREADY_LINKED -> stringResource(R.string.recovery_tag_already_linked) to WsTagVariant.NEUTRAL
+            RecoveryOutcome.ALREADY_LINKED ->
+                stringResource(R.string.recovery_tag_already_linked) to WsTagVariant.NEUTRAL
         }
     BlueprintBox(modifier = Modifier.fillMaxWidth()) {
         Column(

@@ -42,7 +42,8 @@ class CommonsUploader
                         mapOf(
                             "action" to "upload",
                             "filename" to filename,
-                            "text" to buildUploadWikitext(entry, isoCode, username, speakerName, dialect, proficiency, clock),
+                            "text" to
+                                buildUploadWikitext(entry, isoCode, username, speakerName, dialect, proficiency, clock),
                             "comment" to "Uploaded via Wiki-Say-It! ${BuildConfig.VERSION_NAME}",
                             "token" to csrfToken,
                         ),

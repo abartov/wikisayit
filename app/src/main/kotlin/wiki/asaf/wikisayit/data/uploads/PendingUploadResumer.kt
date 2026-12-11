@@ -71,7 +71,11 @@ class PendingUploadResumer
             }
             repository.markP443Done(item.id)
             val entryType =
-                if (item.entry.kind == EntryKind.FORM) RecordingEntryType.LEXEME_FORM else RecordingEntryType.WIKIDATA_ITEM
+                if (item.entry.kind == EntryKind.FORM) {
+                    RecordingEntryType.LEXEME_FORM
+                } else {
+                    RecordingEntryType.WIKIDATA_ITEM
+                }
             statsRepository.recordContribution(item.profileId, entryType)
             repository.delete(item.id)
         }

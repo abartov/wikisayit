@@ -14,11 +14,12 @@ plugins {
 // keystore.properties (and the keystore itself) on first run. Neither is ever
 // committed, so debug/test builds and CI checkout must keep working without them.
 val keystorePropertiesFile = rootProject.file("keystore.properties")
-val keystoreProperties = Properties().apply {
-    if (keystorePropertiesFile.exists()) {
-        keystorePropertiesFile.inputStream().use { load(it) }
+val keystoreProperties =
+    Properties().apply {
+        if (keystorePropertiesFile.exists()) {
+            keystorePropertiesFile.inputStream().use { load(it) }
+        }
     }
-}
 val hasReleaseSigning = keystorePropertiesFile.exists()
 
 // The single source of truth for the app's version, so it never drifts out of sync

@@ -188,7 +188,14 @@ class PersistenceInstrumentedTest {
             repository.saveForLater(
                 listOf(
                     PendingUploadItem(
-                        entry = QueueEntry(label = "мова", kind = EntryKind.ITEM, detail = "item", qid = "Q42", audioFile = audioFile),
+                        entry =
+                            QueueEntry(
+                                label = "мова",
+                                kind = EntryKind.ITEM,
+                                detail = "item",
+                                qid = "Q42",
+                                audioFile = audioFile,
+                            ),
                         profileId = profileId,
                         isoCode = "uk",
                         username = "Ijon",

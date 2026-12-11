@@ -134,7 +134,10 @@ class UploadRecovery
                 when {
                     target == null ->
                         findings +=
-                            recording.unresolved(recording.entityId, "couldn't tell which form of ${recording.entityId} this is")
+                            recording.unresolved(
+                                recording.entityId,
+                                "couldn't tell which form of ${recording.entityId} this is",
+                            )
                     target.claims.p443Values().any { sameFile(it, recording.filename) } ->
                         findings += RecoveryFinding(recording.filename, target.id, RecoveryOutcome.ALREADY_LINKED)
                     else -> toLink += recording to target.id

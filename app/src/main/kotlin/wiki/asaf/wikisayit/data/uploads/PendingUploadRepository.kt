@@ -133,7 +133,14 @@ private fun PendingUploadEntity.toItem(audioFile: File) =
                 lexemeId = lexemeId,
                 formId = formId,
                 audioFile = audioFile,
-                scriptVariants = if (scriptVariants.isEmpty()) emptyList() else scriptVariants.split(SCRIPT_VARIANTS_DELIMITER),
+                scriptVariants =
+                    if (scriptVariants.isEmpty()) {
+                        emptyList()
+                    } else {
+                        scriptVariants.split(
+                            SCRIPT_VARIANTS_DELIMITER,
+                        )
+                    },
             ),
         profileId = profileId,
         isoCode = isoCode,

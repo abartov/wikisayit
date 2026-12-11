@@ -109,7 +109,14 @@ class PendingUploadResumerTest {
     ): PendingUploadItem {
         val audioFile = File.createTempFile("take", ".ogg").apply { deleteOnExit() }
         return PendingUploadItem(
-            entry = QueueEntry(label = "мова", kind = EntryKind.ITEM, detail = "item", qid = "Q42", audioFile = audioFile),
+            entry =
+                QueueEntry(
+                    label = "мова",
+                    kind = EntryKind.ITEM,
+                    detail = "item",
+                    qid = "Q42",
+                    audioFile = audioFile,
+                ),
             profileId = 7L,
             isoCode = "uk",
             username = "Ijon",
@@ -154,7 +161,8 @@ class PendingUploadResumerTest {
                 MockEngine { request ->
                     val body =
                         when {
-                            request.method == HttpMethod.Get -> """{"query":{"tokens":{"csrftoken":"fake+csrf+token"}}}"""
+                            request.method == HttpMethod.Get ->
+                                """{"query":{"tokens":{"csrftoken":"fake+csrf+token"}}}"""
                             request.url.host == "commons.wikimedia.org" -> {
                                 commonsCalls++
                                 """{"upload":{"result":"Success","filename":"uk-Q42-мова-Ijon.ogg"}}"""
