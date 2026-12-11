@@ -1,5 +1,7 @@
 package wiki.asaf.wikisayit.data.commons
 
+import java.util.Locale
+
 /** MediaWiki title syntax forbids these regardless of namespace/config. */
 private val ILLEGAL_TITLE_CHARS = charArrayOf('#', '<', '>', '[', ']', '|', '{', '}')
 
@@ -8,15 +10,20 @@ private const val MAX_TITLE_BYTES = 240
 
 private const val EXTENSION = ".ogg"
 
+private const val PREFIX = "SI"
+
 /**
- * Builds a Commons filename per the product spec: `<iso>-<QID|LID>-<label>-<username>.ogg`
- * (e.g. `uk-L708539-мова-Ijon.ogg`, `he-Q432522-יונתן רטוש-Ijon.ogg`). When [speakerName] is
- * non-blank — the speaker differs from the Wikimedia account name, e.g. a shared account — it's
- * appended after the username: `<iso>-<QID|LID>-<label>-<username>-<speakerName>.ogg`.
+ * Builds a Commons filename per the product spec: `SI_<LID|QID>_(<iso3>)_<speaker>_<label>.ogg`
+ * (e.g. `SI_L63595_(heb)_Ijon_אבא.ogg`, `SI_Q432522_(heb)_Ijon_יונתן רטוש.ogg`). The speaker is
+ * [speakerName] when non-blank — someone other than the account holder is speaking, e.g. on a
+ * shared account — else [username]. [isoCode] is converted to ISO 639-3 via [toIso6393].
+ *
+ * Note MediaWiki treats `_` and space as the same character in titles, so Commons will display
+ * these names with spaces (`SI L63595 (heb) Ijon אבא.ogg`); both spellings name the same file.
  *
  * [label] and [speakerName] are sanitized for MediaWiki title syntax and, if the result would
- * exceed Commons' title length cap, [label] is truncated — the iso code, entity id, username,
- * and extension never are, since those are what make the filename findable and attributable.
+ * exceed Commons' title length cap, [label] is truncated — the prefix, entity id, language code,
+ * speaker, and extension never are, since those are what make the filename findable and attributable.
  */
 fun buildCommonsFilename(
     isoCode: String,
@@ -25,17 +32,27 @@ fun buildCommonsFilename(
     username: String,
     speakerName: String = "",
 ): String {
-    val prefix = "$isoCode-$entityId-"
     val sanitizedSpeakerName = sanitizeTitleLabel(speakerName)
-    val suffix =
-        if (sanitizedSpeakerName.isNotBlank()) {
-            "-$username-$sanitizedSpeakerName$EXTENSION"
-        } else {
-            "-$username$EXTENSION"
-        }
-    val maxLabelBytes = MAX_TITLE_BYTES - prefix.utf8Length() - suffix.utf8Length()
+    val speaker = sanitizedSpeakerName.ifBlank { username }
+    val prefix = "${PREFIX}_${entityId}_(${toIso6393(isoCode)})_${speaker}_"
+    val maxLabelBytes = MAX_TITLE_BYTES - prefix.utf8Length() - EXTENSION.utf8Length()
     val sanitizedLabel = truncateToUtf8Bytes(sanitizeTitleLabel(label), maxLabelBytes.coerceAtLeast(0))
-    return "$prefix$sanitizedLabel$suffix"
+    return "$prefix$sanitizedLabel$EXTENSION"
+}
+
+/**
+ * Converts a Wikimedia language code to its ISO 639-3 form for filenames: a two-letter base
+ * language is mapped to its three-letter code (`he` → `heb`) and any variant subtag is kept
+ * (`zh-hant` → `zho-hant`, `be-tarask` → `bel-tarask`). Codes that are already three letters, or
+ * that [Locale] doesn't know, pass through unchanged.
+ */
+internal fun toIso6393(isoCode: String): String {
+    val code = isoCode.trim().lowercase()
+    val base = code.substringBefore('-')
+    if (base.length != 2) return code
+    val iso3 = runCatching { Locale(base).isO3Language }.getOrNull()
+    if (iso3.isNullOrBlank()) return code
+    return iso3 + code.removePrefix(base)
 }
 
 private fun sanitizeTitleLabel(label: String): String =

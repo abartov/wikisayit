@@ -26,9 +26,19 @@ private const val BATCH_SIZE = 50
 
 private const val WIKI_SAY_IT_MARKER = "wiki-say-it"
 
-/** `<iso>-<QID|LID>-<rest>.ogg`, as built by [wiki.asaf.wikisayit.data.commons.buildCommonsFilename].
- * The iso code may itself contain hyphens (e.g. `zh-hant`), hence the lazy first group. */
-private val FILENAME_PATTERN = Regex("""^(.+?)-([QL][1-9]\d*)-(.+)\.ogg$""", RegexOption.IGNORE_CASE)
+/** `SI_<QID|LID>_(<iso3>)_<speaker>_<label>.ogg`, as built by
+ * [wiki.asaf.wikisayit.data.commons.buildCommonsFilename]. Commons returns titles with spaces
+ * where the name had underscores, so either separator is accepted. */
+private val FILENAME_PATTERN = Regex("""^SI[ _]([QL][1-9]\d*)[ _]\([^()]+\)[ _](.+)\.ogg$""")
+
+/** The scheme before s-mp7: `<iso>-<QID|LID>-<label>-<username>[-<speaker>].ogg`. Still
+ * recognized so recordings uploaded by older builds can be recovered. The iso code may itself
+ * contain hyphens (e.g. `zh-hant`), hence the lazy first group. */
+private val LEGACY_FILENAME_PATTERN = Regex("""^(.+?)-([QL][1-9]\d*)-(.+)\.ogg$""", RegexOption.IGNORE_CASE)
+
+/** The `|author=` line of the description: the speaker's plain name when someone other than the
+ * account holder spoke, else a `[[User:…]]` link (see [wiki.asaf.wikisayit.data.commons.buildUploadWikitext]). */
+private val AUTHOR_PATTERN = Regex("""^\|author=(.+)$""", RegexOption.MULTILINE)
 
 /** The `(Q123)` / `(L123-F4)` evidence id [wiki.asaf.wikisayit.data.commons.buildUploadWikitext]
  * puts in the description, right after the quoted label. */
@@ -39,7 +49,7 @@ private val DIALECT_PATTERN = Regex("""\bin [^()\n]+ \(([^()\n]+)\), by """)
 
 /** One uploaded file, as listed by [UploadRecovery.fetchRecentUploads]. */
 data class RecentUpload(
-    /** Without the `File:` namespace prefix, e.g. `He-Q432522-יונתן רטוש-Ijon.ogg`. */
+    /** Without the `File:` namespace prefix, e.g. `SI Q432522 (heb) Ijon יונתן רטוש.ogg`. */
     val filename: String,
     val wikitext: String,
     val uploadComment: String,
@@ -311,9 +321,15 @@ internal fun recognizeRecording(
         upload.wikitext.contains(WIKI_SAY_IT_MARKER, ignoreCase = true) ||
             upload.uploadComment.contains(WIKI_SAY_IT_MARKER, ignoreCase = true)
     if (!mentionsWikiSayIt) return null
-    val match = FILENAME_PATTERN.matchEntire(upload.filename) ?: return null
-    val entityId = match.groupValues[2].uppercase()
-    val (label, speakerName) = splitLabelAndSpeaker(match.groupValues[3], username) ?: return null
+    val (entityId, label, speakerName) =
+        FILENAME_PATTERN.matchEntire(upload.filename)?.let { match ->
+            val (label, speakerName) =
+                splitSpeakerAndLabel(match.groupValues[2], username, upload.wikitext) ?: return null
+            Triple(match.groupValues[1], label, speakerName)
+        } ?: LEGACY_FILENAME_PATTERN.matchEntire(upload.filename)?.let { match ->
+            val (label, speakerName) = splitLabelAndSpeaker(match.groupValues[3], username) ?: return null
+            Triple(match.groupValues[2].uppercase(), label, speakerName)
+        } ?: return null
 
     val describedId = EVIDENCE_ID_PATTERN.findAll(upload.wikitext).map { it.groupValues[1] }
     val formId =
@@ -330,7 +346,27 @@ internal fun recognizeRecording(
     )
 }
 
-/** Splits the `<label>-<username>[-<speakerName>]` tail of a filename. The label can contain
+/** Splits the `<speaker>_<label>` tail of a current-scheme filename into the label and the
+ * speaker name ("" when the speaker is [username] itself). The speaker and the label can both
+ * contain spaces/underscores, so this anchors on a known name: [username], or else the plain
+ * `|author=` the description credits. Null when the tail starts with neither. */
+private fun splitSpeakerAndLabel(
+    tail: String,
+    username: String,
+    wikitext: String,
+): Pair<String, String>? {
+    val normalizedTail = tail.replace('_', ' ')
+
+    fun labelAfter(name: String): String? =
+        "${name.replace('_', ' ')} ".takeIf { normalizedTail.startsWith(it) }?.let { normalizedTail.removePrefix(it) }
+
+    labelAfter(username)?.let { return it to "" }
+    val author = AUTHOR_PATTERN.find(wikitext)?.groupValues?.get(1)?.trim().orEmpty()
+    if (author.isEmpty() || author.startsWith("[[")) return null
+    return labelAfter(author)?.let { it to author }
+}
+
+/** Splits the `<label>-<username>[-<speakerName>]` tail of a legacy filename. The label can contain
  * hyphens itself, so this anchors on the (known) username rather than splitting on `-`. */
 private fun splitLabelAndSpeaker(
     tail: String,

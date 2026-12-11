@@ -36,8 +36,8 @@ data class QueueEntry(
     val displayText: String get() = scriptVariants.takeIf { it.size > 1 }?.joinToString("  ·  ") ?: label
 }
 
-/** Commons filename scheme from the product spec: `<iso>-<QID|LID>-<label>-<username>.ogg`,
- * plus the speaker's name when it differs from [username] (see [buildCommonsFilename]). */
+/** Commons filename scheme from the product spec: `SI_<LID|QID>_(<iso3>)_<speaker>_<label>.ogg`,
+ * where the speaker is [speakerName] if set, else [username] (see [buildCommonsFilename]). */
 fun QueueEntry.commonsFilename(
     isoCode: String,
     username: String,

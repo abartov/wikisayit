@@ -43,7 +43,46 @@ class UploadRecoveryTest {
         """.trimIndent()
 
     @Test
-    fun `recognizes an item recording, even with Commons' capitalized first letter`() {
+    fun `recognizes a current-scheme item recording as Commons lists it, with spaces`() {
+        val recording =
+            recognizeRecording(
+                RecentUpload("SI Q432522 (heb) Ijon יונתן רטוש.ogg", wikitext("יונתן רטוש", "Q432522"), ""),
+                "Ijon",
+            )
+
+        assertEquals("Q432522", recording?.entityId)
+        assertEquals("יונתן רטוש", recording?.label)
+        assertEquals("", recording?.speakerName)
+        assertNull(recording?.formId)
+    }
+
+    @Test
+    fun `recognizes a current-scheme lexeme recording by a credited speaker`() {
+        val wikitext =
+            wikitext("мо-ва", "L708539-F2", languageClause = "Ukrainian (Lviv)")
+                .replace("|author=[[User:Ijon|Ijon]]", "|author=Olena Petrenko")
+        val recording =
+            recognizeRecording(RecentUpload("SI_L708539_(ukr)_Olena_Petrenko_мо-ва.ogg", wikitext, ""), "Ijon")
+
+        assertEquals("L708539", recording?.entityId)
+        assertEquals("L708539-F2", recording?.formId)
+        assertEquals("мо-ва", recording?.label)
+        assertEquals("Olena Petrenko", recording?.speakerName)
+        assertEquals("Lviv", recording?.dialect)
+    }
+
+    @Test
+    fun `ignores a current-scheme name whose speaker is neither the user nor the credited author`() {
+        assertNull(
+            recognizeRecording(
+                RecentUpload("SI Q42 (eng) Someone Douglas Adams.ogg", wikitext("x", "Q42"), ""),
+                "Ijon",
+            ),
+        )
+    }
+
+    @Test
+    fun `recognizes a legacy item recording, even with Commons' capitalized first letter`() {
         val recording =
             recognizeRecording(
                 RecentUpload("He-Q432522-יונתן רטוש-Ijon.ogg", wikitext("יונתן רטוש", "Q432522"), ""),
@@ -57,7 +96,7 @@ class UploadRecoveryTest {
     }
 
     @Test
-    fun `recognizes a lexeme recording's form from the description, plus speaker and dialect`() {
+    fun `recognizes a legacy lexeme recording's form from the description, plus speaker and dialect`() {
         val recording =
             recognizeRecording(
                 RecentUpload(
