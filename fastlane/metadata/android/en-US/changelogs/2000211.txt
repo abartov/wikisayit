@@ -1,0 +1,2 @@
+* allow abandoning a recording completely
+* recorded file name standardization, to match Lingua Libre's example (thanks, Yug!)
