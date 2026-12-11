@@ -781,6 +781,17 @@ class RecordingFlowViewModel
             beginRecordingForCurrentEntry()
         }
 
+        /** Toggles whether an approved entry is left out of the upload (s-i3g). The recording
+         * itself is kept, so the user can change their mind before contributing. */
+        fun toggleDroppedEntry(entry: QueueEntry) {
+            _uiState.update {
+                val ids = it.droppedEntryIds
+                it.copy(
+                    droppedEntryIds = if (entry.evidenceId in ids) ids - entry.evidenceId else ids + entry.evidenceId,
+                )
+            }
+        }
+
         fun redoCurrentWord() {
             runRecordingLoop()
         }
@@ -1068,9 +1079,14 @@ class RecordingFlowViewModel
 
         fun contribute() {
             tickerJob?.cancel()
-            val approved = _uiState.value.approved
+            // Dropped entries are removed from [approved] itself (not just skipped), since every
+            // later step — upload states, retries, leave-for-later, Done counts — indexes into it.
+            val state = _uiState.value
+            val approved = state.approved.filterNot { it.evidenceId in state.droppedEntryIds }
             _uiState.update {
                 it.copy(
+                    approved = approved,
+                    droppedEntryIds = emptySet(),
                     uploadStates = approved.map { UploadEntryState() },
                     activeUploadIndex = null,
                     connectivityLost = false,

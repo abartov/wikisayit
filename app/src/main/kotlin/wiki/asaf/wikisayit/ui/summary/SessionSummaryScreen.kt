@@ -21,10 +21,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -61,10 +63,12 @@ fun SessionSummaryScreen(
 
     SessionSummaryContent(
         approved = uiState.approved,
+        droppedEntryIds = uiState.droppedEntryIds,
         showAbandonDialog = uiState.showAbandonDialog,
         replayingEntryId = uiState.replayingEntryId,
         onReplay = viewModel::replayEntry,
         onRerecord = viewModel::rerecordApprovedEntry,
+        onToggleDropped = viewModel::toggleDroppedEntry,
         onContribute = {
             viewModel.contribute()
             onContribute()
@@ -83,10 +87,12 @@ fun SessionSummaryScreen(
 @Composable
 private fun SessionSummaryContent(
     approved: List<QueueEntry>,
+    droppedEntryIds: Set<String>,
     showAbandonDialog: Boolean,
     replayingEntryId: String?,
     onReplay: (QueueEntry) -> Unit,
     onRerecord: (QueueEntry) -> Unit,
+    onToggleDropped: (QueueEntry) -> Unit,
     onContribute: () -> Unit,
     onAskAbandon: () -> Unit,
     onCancelAbandon: () -> Unit,
@@ -96,19 +102,21 @@ private fun SessionSummaryContent(
 ) {
     val colors = LocalWikiSayItColors.current
     val typography = LocalWikiSayItTypography.current
-    val hasApproved = approved.isNotEmpty()
+    // Dropped entries stay listed (so they can be restored) but don't count toward what's sent.
+    val includedCount = approved.count { it.evidenceId !in droppedEntryIds }
+    val hasApproved = includedCount > 0
 
     Column(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 18.dp)) {
             WsKicker(text = stringResource(R.string.summary_kicker))
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(text = approved.size.toString(), style = typography.displayWord.copy(fontSize = 64.sp))
+                Text(text = includedCount.toString(), style = typography.displayWord.copy(fontSize = 64.sp))
                 Text(
                     text =
                         if (hasApproved) {
-                            pluralStringResource(R.plurals.summary_headline_ready, approved.size)
+                            pluralStringResource(R.plurals.summary_headline_ready, includedCount)
                         } else {
-                            pluralStringResource(R.plurals.summary_headline_kept, approved.size)
+                            pluralStringResource(R.plurals.summary_headline_kept, includedCount)
                         },
                     style = typography.h3,
                 )
@@ -145,8 +153,10 @@ private fun SessionSummaryContent(
                 ApprovedRow(
                     entry = entry,
                     isReplaying = entry.evidenceId == replayingEntryId,
+                    isDropped = entry.evidenceId in droppedEntryIds,
                     onReplay = { onReplay(entry) },
                     onRerecord = { onRerecord(entry) },
+                    onToggleDropped = { onToggleDropped(entry) },
                 )
             }
         }
@@ -199,8 +209,10 @@ private fun SessionSummaryContent(
 private fun ApprovedRow(
     entry: QueueEntry,
     isReplaying: Boolean,
+    isDropped: Boolean,
     onReplay: () -> Unit,
     onRerecord: () -> Unit,
+    onToggleDropped: () -> Unit,
 ) {
     val colors = LocalWikiSayItColors.current
     val typography = LocalWikiSayItTypography.current
@@ -217,15 +229,41 @@ private fun ApprovedRow(
                 modifier = Modifier.size(18.dp),
             )
         }
-        IconButton(onClick = onRerecord, enabled = !isReplaying) {
+        // A dropped entry can't be re-recorded until it's restored: the new take would just be
+        // dropped too, which would be confusing.
+        IconButton(onClick = onRerecord, enabled = !isReplaying && !isDropped) {
             Icon(
                 painter = painterResource(R.drawable.ic_undo),
                 contentDescription = stringResource(R.string.summary_rerecord_action),
-                tint = if (isReplaying) colors.neutral400 else colors.accent700,
+                tint = if (isReplaying || isDropped) colors.neutral400 else colors.accent700,
                 modifier = Modifier.size(18.dp),
             )
         }
-        Text(text = entry.label, style = typography.cardTitle, modifier = Modifier.weight(1f))
+        IconButton(onClick = onToggleDropped, enabled = !isReplaying) {
+            Icon(
+                painter = painterResource(R.drawable.ic_block),
+                contentDescription =
+                    stringResource(if (isDropped) R.string.summary_include_action else R.string.summary_exclude_action),
+                tint =
+                    when {
+                        isReplaying -> colors.neutral400
+                        isDropped -> colors.ink
+                        else -> colors.accent700
+                    },
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        Text(
+            text = entry.label,
+            style =
+                if (isDropped) {
+                    typography.cardTitle.copy(textDecoration = TextDecoration.LineThrough)
+                } else {
+                    typography.cardTitle
+                },
+            color = if (isDropped) colors.neutral500 else Color.Unspecified,
+            modifier = Modifier.weight(1f),
+        )
         WsTag(
             text =
                 if (entry.kind == EntryKind.FORM) {

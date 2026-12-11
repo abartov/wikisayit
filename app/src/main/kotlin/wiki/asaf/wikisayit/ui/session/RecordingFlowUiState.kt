@@ -90,6 +90,10 @@ data class RecordingFlowUiState(
      * [approved] that the finished take will replace. Recording a full new [approved] entry from
      * scratch never sets this. */
     val rerecordIndex: Int? = null,
+    /** [QueueEntry.evidenceId]s of [approved] entries the user dropped on the summary screen
+     * (s-i3g): they stay listed (so the exclusion can be undone) but
+     * [RecordingFlowViewModel.contribute] drops them before uploading. */
+    val droppedEntryIds: Set<String> = emptySet(),
     val showAbandonDialog: Boolean = false,
     /** True while the "reset session?" confirmation triggered by tapping the top bar's app name
      * ([wiki.asaf.wikisayit.ui.scaffold.WikiSayItAppScaffold]) is open. Distinct from

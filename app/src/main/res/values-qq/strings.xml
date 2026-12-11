@@ -225,6 +225,8 @@
   <string name="summary_back_to_start_button">Button that returns to the first step of setting up a session.</string>
   <string name="summary_replay_action">Accessibility label for the button that plays a recording in the summary list.</string>
   <string name="summary_rerecord_action">Accessibility label for the button that records a word in the summary list again.</string>
+  <string name="summary_exclude_action">Accessibility label for the button (a circle with a diagonal line) in the summary list that excludes a recording from being uploaded, even though it was recorded.</string>
+  <string name="summary_include_action">Accessibility label for the same button once a recording has been excluded: tapping it again includes the recording in the upload again.</string>
   <string name="summary_abandon_dialog_title">Title of the confirmation dialog shown before abandoning the session.</string>
   <string name="summary_abandon_confirm">Button in the abandon dialog: delete the recordings and exit.</string>
   <string name="summary_abandon_cancel">Button in the abandon dialog: cancel and keep the session.</string>
