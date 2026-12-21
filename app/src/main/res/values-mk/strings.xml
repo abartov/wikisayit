@@ -224,6 +224,8 @@
   <string name="summary_back_to_start_button">Назад на почеток</string>
   <string name="summary_replay_action">Преслушај ја снимкава</string>
   <string name="summary_rerecord_action">Пресними го зборов</string>
+  <string name="summary_exclude_action">Не ја поднесувај снимкава</string>
+  <string name="summary_include_action">Сепак поднеси ја снимкава</string>
   <string name="summary_abandon_dialog_title">Да ја напуштам седницава?</string>
   <string name="summary_abandon_confirm">Избриши и излези</string>
   <string name="summary_abandon_cancel">Продолжи со снимање</string>
