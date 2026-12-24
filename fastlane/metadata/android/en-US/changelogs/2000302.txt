@@ -1,0 +1,2 @@
+* when Commons says a file already exists, treat it as uploaded and make sure it is linked from Wikidata
+* never add the same pronunciation link to Wikidata twice when retrying
