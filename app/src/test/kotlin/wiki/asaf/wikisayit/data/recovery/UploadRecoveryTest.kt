@@ -200,6 +200,7 @@ class UploadRecoveryTest {
                         params["meta"] == "tokens" -> """{"query":{"tokens":{"csrftoken":"t"}}}"""
                         params["generator"] == "allimages" -> uploads
                         params["action"] == "wbgetentities" -> entitiesResponse
+                        params["action"] == "wbgetclaims" -> """{"claims":{}}"""
                         else -> error("unexpected request ${request.url}")
                     }
                 respond(body, HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))

@@ -75,6 +75,26 @@ class CommonsUploaderTest {
     }
 
     @Test
+    fun `a warning that the file name already exists counts as uploaded`() =
+        runTest {
+            val body =
+                """{"upload":{"result":"Warning","warnings":{"exists":"SI_Q42_(ukr)_Ijon_мова.ogg",
+                    "nochange":{"timestamp":"2026-12-24T12:00:00Z"}},"filekey":"abc"}}"""
+            val title = uploaderFor(body).upload(entryWithAudio(), isoCode = "uk", username = "Ijon")
+            assertEquals("SI_Q42_(ukr)_Ijon_мова.ogg", title)
+        }
+
+    @Test
+    fun `warnings about similar, deleted or description-only files still fail`() {
+        for (warning in listOf("exists-normalized", "was-deleted", "page-exists")) {
+            val body = """{"upload":{"result":"Warning","warnings":{"$warning":"Some.ogg"}}}"""
+            assertThrows(MediaWikiApiException::class.java) {
+                runTest { uploaderFor(body).upload(entryWithAudio(), isoCode = "uk", username = "Ijon") }
+            }
+        }
+    }
+
+    @Test
     fun `a Warning result keeps the full response, including the warnings themselves`() {
         val body = """{"upload":{"result":"Warning","warnings":{"duplicate":["Other.ogg"]},"filekey":"abc"}}"""
         val exception =

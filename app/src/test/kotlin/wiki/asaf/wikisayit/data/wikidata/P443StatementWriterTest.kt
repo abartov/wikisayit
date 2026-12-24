@@ -25,13 +25,19 @@ import wiki.asaf.wikisayit.ui.session.QueueEntry
 class P443StatementWriterTest {
     private fun writerFor(
         responseBody: String,
+        existingClaims: String = """{"claims":{}}""",
         captureRequestBody: (String) -> Unit = {},
     ): P443StatementWriter {
         val engine =
             MockEngine { request ->
                 if (request.method == HttpMethod.Get) {
                     respond(
-                        content = """{"query":{"tokens":{"csrftoken":"fake+csrf+token"}}}""",
+                        content =
+                            if (request.url.parameters["action"] == "wbgetclaims") {
+                                existingClaims
+                            } else {
+                                """{"query":{"tokens":{"csrftoken":"fake+csrf+token"}}}"""
+                            },
                         status = HttpStatusCode.OK,
                         headers = headersOf(HttpHeaders.ContentType, "application/json"),
                     )
@@ -118,6 +124,51 @@ class P443StatementWriterTest {
             writer.addPronunciation(entry, "uk-Q42-мова-Ijon.ogg", dialect = "Litvish")
 
             assertTrue(bodies.any { it.contains("wbsetqualifier") && it.contains("P518") && it.contains("Litvish") })
+        }
+
+    private fun existingClaim(
+        file: String,
+        qualifiers: String = "{}",
+    ) = """{"claims":{"P443":[{"id":"Q42${'$'}old","mainsnak":{"snaktype":"value","datavalue":
+        {"value":"$file","type":"string"}},"qualifiers":$qualifiers}]}}"""
+
+    @Test
+    fun `a file that is already linked is not linked again`() =
+        runTest {
+            val bodies = mutableListOf<String>()
+            val writer =
+                writerFor("""{"success":1}""", existingClaim("SI Q42 (ukr) Ijon мова.ogg")) { bodies.add(it) }
+            val entry = QueueEntry(label = "мова", kind = EntryKind.ITEM, detail = "item", qid = "Q42")
+
+            writer.addPronunciation(entry, "SI_Q42_(ukr)_Ijon_мова.ogg")
+
+            assertEquals(emptyList<String>(), bodies)
+        }
+
+    @Test
+    fun `a statement for some other file does not count as linked`() =
+        runTest {
+            val bodies = mutableListOf<String>()
+            val writer = writerFor("""{"success":1}""", existingClaim("Other.ogg")) { bodies.add(it) }
+            val entry = QueueEntry(label = "мова", kind = EntryKind.ITEM, detail = "item", qid = "Q42")
+
+            writer.addPronunciation(entry, "SI_Q42_(ukr)_Ijon_мова.ogg")
+
+            assertTrue(bodies.single().contains("wbcreateclaim"))
+        }
+
+    @Test
+    fun `an existing link only gets the qualifiers it lacks`() =
+        runTest {
+            val bodies = mutableListOf<String>()
+            val existing = existingClaim("SI_Q42.ogg", qualifiers = """{"P2093":[{"snaktype":"value"}]}""")
+            val writer = writerFor("""{"success":1}""", existing) { bodies.add(it) }
+            val entry = QueueEntry(label = "мова", kind = EntryKind.ITEM, detail = "item", qid = "Q42")
+
+            writer.addPronunciation(entry, "SI_Q42.ogg", "Yonatan", "Ijon", "Litvish")
+
+            val body = bodies.single()
+            assertTrue(body.contains("wbsetqualifier") && body.contains("P518") && body.contains("Q42${'$'}old"))
         }
 
     @Test

@@ -3,7 +3,10 @@ package wiki.asaf.wikisayit.data.wikidata
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
 import wiki.asaf.wikisayit.BuildConfig
+import wiki.asaf.wikisayit.data.recovery.sameFile
 import wiki.asaf.wikisayit.network.ActionApiError
 import wiki.asaf.wikisayit.network.MediaWikiApiException
 import wiki.asaf.wikisayit.network.WikimediaClients
@@ -22,8 +25,8 @@ private const val P2093 = "P2093"
 private const val P518 = "P518"
 
 /**
- * Adds the P443 ("pronunciation audio") statement once a [entry]'s recording has been uploaded
- * to Commons, per s-1s5.3 (item level) and s-1s5.4 (form level). One `wbcreateclaim` call covers
+ * Ensures the P443 ("pronunciation audio") statement exists once a [entry]'s recording is on Commons
+ * (a retry may find it already there), per s-1s5.3 (item level) and s-1s5.4 (form level). One `wbcreateclaim` call covers
  * both: [QueueEntry.evidenceId] is already the right target for either case — the specific form
  * id (e.g. "L3302-F1") for a lexeme entry, or the item's QID — since Wikibase treats a form as
  * just another statement-bearing entity.
@@ -46,7 +49,46 @@ class P443StatementWriter
             val entityId = entry.evidenceId
             require(entityId.isNotEmpty()) { "Cannot add P443 for '${entry.label}': no Wikidata id" }
 
+            val existing = findStatement(entityId, commonsFilename)
             val csrfToken = wikimediaClients.wikidata.fetchCsrfToken()
+            val claimId = existing?.id ?: createStatement(entityId, commonsFilename, csrfToken) ?: return
+
+            // An existing statement may be from an attempt that failed before its qualifiers were set.
+            val presentQualifiers = existing?.qualifiers?.keys.orEmpty()
+            val isSpeakerCredited = speakerName.isNotBlank() && speakerName != username
+            if (isSpeakerCredited && P2093 !in presentQualifiers) setQualifier(claimId, P2093, speakerName, csrfToken)
+            if (dialect.isNotBlank() && P518 !in presentQualifiers) setQualifier(claimId, P518, dialect, csrfToken)
+        }
+
+        /** The P443 statement on [entityId] that already points at [commonsFilename], if any. */
+        private suspend fun findStatement(
+            entityId: String,
+            commonsFilename: String,
+        ): ExistingStatement? {
+            val response =
+                wikimediaClients.wikidata.getAction<GetClaimsResponse>(
+                    mapOf("action" to "wbgetclaims", "entity" to entityId, "property" to P443),
+                )
+            response.error?.let { error ->
+                throw MediaWikiApiException(
+                    statusCode = 200,
+                    errorKey = error.code,
+                    errorMessage = error.info,
+                    rawBody = "wbgetclaims for $entityId returned an error",
+                )
+            }
+            return response.claims[P443].orEmpty().firstOrNull { statement ->
+                val value = statement.mainsnak?.datavalue?.value as? JsonPrimitive
+                value != null && sameFile(value.content, commonsFilename)
+            }
+        }
+
+        /** Returns the new statement's id. */
+        private suspend fun createStatement(
+            entityId: String,
+            commonsFilename: String,
+            csrfToken: String,
+        ): String? {
             val response =
                 wikimediaClients.wikidata.postAction<CreateClaimResponse>(
                     mapOf(
@@ -68,10 +110,7 @@ class P443StatementWriter
                 )
             }
 
-            val claimId = response.claim?.id ?: return
-            val isSpeakerCredited = speakerName.isNotBlank() && speakerName != username
-            if (isSpeakerCredited) setQualifier(claimId, P2093, speakerName, csrfToken)
-            if (dialect.isNotBlank()) setQualifier(claimId, P518, dialect, csrfToken)
+            return response.claim?.id
         }
 
         private suspend fun setQualifier(
@@ -113,4 +152,27 @@ data class CreateClaimResponse(
 @Serializable
 data class ClaimResult(
     val id: String? = null,
+)
+
+@Serializable
+private data class GetClaimsResponse(
+    val claims: Map<String, List<ExistingStatement>> = emptyMap(),
+    val error: ActionApiError? = null,
+)
+
+@Serializable
+private data class ExistingStatement(
+    val id: String,
+    val mainsnak: ExistingSnak? = null,
+    val qualifiers: Map<String, JsonElement> = emptyMap(),
+)
+
+@Serializable
+private data class ExistingSnak(
+    val datavalue: ExistingValue? = null,
+)
+
+@Serializable
+private data class ExistingValue(
+    val value: JsonElement? = null,
 )

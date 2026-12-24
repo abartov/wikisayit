@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.request.forms.FormDataContent
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -80,6 +81,7 @@ class PendingUploadResumerTest {
     private fun clients(
         commonsUploadResponse: String,
         p443Response: String,
+        onWikidataPost: (String) -> Unit = {},
     ): WikimediaClients {
         val engine =
             MockEngine { request ->
@@ -87,7 +89,10 @@ class PendingUploadResumerTest {
                     when {
                         request.method == HttpMethod.Get -> """{"query":{"tokens":{"csrftoken":"fake+csrf+token"}}}"""
                         request.url.host == "commons.wikimedia.org" -> commonsUploadResponse
-                        else -> p443Response
+                        else -> {
+                            onWikidataPost((request.body as FormDataContent).formData.toString())
+                            p443Response
+                        }
                     }
                 respond(
                     content = body,
@@ -147,6 +152,34 @@ class PendingUploadResumerTest {
 
             resumer.resumeAll()
 
+            assertTrue(!repository.contains(id))
+            assertEquals(listOf(7L to RecordingEntryType.WIKIDATA_ITEM), stats.recorded)
+        }
+
+    @Test
+    fun `an item whose file is already on Commons but was never linked gets its P443 created`() =
+        runTest {
+            val repository = FakePendingUploadRepository()
+            val id = repository.seed(itemWithAudio())
+            val stats = FakeStatsRepository()
+            val wikidataPosts = mutableListOf<String>()
+            val wikimediaClients =
+                clients(
+                    commonsUploadResponse = """{"upload":{"result":"Warning","warnings":{"exists":"X.ogg"}}}""",
+                    p443Response = """{"success":1}""",
+                    onWikidataPost = { wikidataPosts += it },
+                )
+
+            PendingUploadResumer(
+                repository,
+                CommonsUploader(wikimediaClients),
+                P443StatementWriter(wikimediaClients),
+                stats,
+            ).resumeAll()
+
+            val post = wikidataPosts.single()
+            assertTrue(post.contains("wbcreateclaim") && post.contains("entity=[Q42]"))
+            assertTrue(post.contains("P443") && post.contains("X.ogg"))
             assertTrue(!repository.contains(id))
             assertEquals(listOf(7L to RecordingEntryType.WIKIDATA_ITEM), stats.recorded)
         }

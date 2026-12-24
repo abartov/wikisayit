@@ -27,7 +27,10 @@ class CommonsUploader
         private val wikimediaClients: WikimediaClients,
         private val clock: Clock = Clock.systemUTC(),
     ) {
-        /** Returns the uploaded file's title. Throws [MediaWikiApiException] on any non-success result. */
+        /** Returns the uploaded file's title. A warning that the name is already taken is assumed to
+         * mean an earlier attempt did get through (names are specific to entity, speaker and word),
+         * so it returns the existing file's title. Throws [MediaWikiApiException] on any other
+         * non-success result. */
         suspend fun upload(
             entry: QueueEntry,
             isoCode: String,
@@ -137,6 +140,9 @@ private fun parseUploadResponse(
             errorMessage = response.error?.info ?: "Commons upload of $filename returned no result",
             rawBody = rawBody,
         )
+    result.existingFilename?.let { existing ->
+        if (result.result == "Warning") return result.copy(filename = existing)
+    }
     if (result.result != "Success") {
         throw MediaWikiApiException(
             statusCode = 200,
