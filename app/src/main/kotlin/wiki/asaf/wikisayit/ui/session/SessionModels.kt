@@ -1,5 +1,8 @@
 package wiki.asaf.wikisayit.ui.session
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 import wiki.asaf.wikisayit.data.commons.buildCommonsFilename
 import wiki.asaf.wikisayit.data.local.db.LanguageProficiency
 import wiki.asaf.wikisayit.network.MediaWikiApiException
@@ -137,6 +140,8 @@ data class UploadEntryState(
     val failedStep: UploadStepFailure? = null,
     val failureStatus: UploadFailureStatus? = null,
     val errorMessage: String? = null,
+    /** Full output of a failed Commons upload, from [uploadFailureDetails]; null for P443 failures. */
+    val errorDetails: String? = null,
     val renameSuffix: Int = 0,
 ) {
     val needsAttention: Boolean get() = failedStep != null
@@ -155,3 +160,14 @@ fun classifyUploadFailure(error: Throwable): Pair<UploadFailureStatus, String> =
             UploadFailureStatus.RETRYING to (error.errorMessage ?: error.errorKey.orEmpty())
         else -> UploadFailureStatus.WAITING to (error.message ?: "connection lost")
     }
+
+private val prettyJson = Json { prettyPrint = true }
+
+/** Everything known about a failed upload, for display on request: the server's whole response
+ * (indented if it's JSON, verbatim otherwise), or the exception itself if there was no response. */
+fun uploadFailureDetails(error: Throwable): String {
+    val rawBody = (error as? MediaWikiApiException)?.rawBody?.takeIf { it.isNotBlank() } ?: return error.toString()
+    return runCatching {
+        prettyJson.encodeToString(JsonObject.serializer(), prettyJson.parseToJsonElement(rawBody).jsonObject)
+    }.getOrDefault(rawBody)
+}

@@ -1,6 +1,7 @@
 package wiki.asaf.wikisayit.data.commons
 
 import io.ktor.http.ContentType
+import kotlinx.serialization.json.Json
 import wiki.asaf.wikisayit.BuildConfig
 import wiki.asaf.wikisayit.data.language.LanguageCatalog
 import wiki.asaf.wikisayit.data.local.db.LanguageProficiency
@@ -13,6 +14,8 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 private val OGG_CONTENT_TYPE = ContentType("audio", "ogg")
+
+private val responseJson = Json { ignoreUnknownKeys = true }
 
 /**
  * Uploads an approved take to Commons per the s-1s5.2 spec: named via [commonsFilename] and
@@ -36,8 +39,10 @@ class CommonsUploader
             val audioFile = requireNotNull(entry.audioFile) { "Cannot upload '${entry.label}': no recorded audio" }
             val filename = entry.commonsFilename(isoCode, username, speakerName)
             val csrfToken = wikimediaClients.commons.fetchCsrfToken()
-            val response =
-                wikimediaClients.commons.postActionMultipart<UploadActionResponse>(
+            // Fetched as text, not decoded directly, so a failure can carry everything Commons said
+            // (e.g. the `warnings` object behind a bare "Warning" result).
+            val rawBody =
+                wikimediaClients.commons.postActionMultipart<String>(
                     parameters =
                         mapOf(
                             "action" to "upload",
@@ -51,7 +56,7 @@ class CommonsUploader
                     file = audioFile,
                     fileContentType = OGG_CONTENT_TYPE,
                 )
-            return response.requireSuccess(filename).filename ?: filename
+            return parseUploadResponse(rawBody, filename).filename ?: filename
         }
     }
 
@@ -110,20 +115,34 @@ internal fun buildUploadWikitext(
         """.trimIndent()
 }
 
-private fun UploadActionResponse.requireSuccess(filename: String): UploadResult {
+private fun parseUploadResponse(
+    rawBody: String,
+    filename: String,
+): UploadResult {
+    val response =
+        try {
+            responseJson.decodeFromString<UploadActionResponse>(rawBody)
+        } catch (_: IllegalArgumentException) {
+            throw MediaWikiApiException(
+                statusCode = 200,
+                errorKey = null,
+                errorMessage = "Commons upload of $filename returned an unreadable response",
+                rawBody = rawBody,
+            )
+        }
     val result =
-        upload ?: throw MediaWikiApiException(
+        response.upload ?: throw MediaWikiApiException(
             statusCode = 200,
-            errorKey = error?.code,
-            errorMessage = error?.info,
-            rawBody = "upload of $filename returned no result",
+            errorKey = response.error?.code,
+            errorMessage = response.error?.info ?: "Commons upload of $filename returned no result",
+            rawBody = rawBody,
         )
     if (result.result != "Success") {
         throw MediaWikiApiException(
             statusCode = 200,
             errorKey = result.result,
             errorMessage = "Commons upload of $filename returned '${result.result}'",
-            rawBody = result.toString(),
+            rawBody = rawBody,
         )
     }
     return result

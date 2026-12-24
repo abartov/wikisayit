@@ -255,6 +255,9 @@
   <string name="contribution_status_waiting">Short lowercase status tag on a failed upload: waiting before trying again.</string>
   <string name="contribution_failed_step_commons">Error shown when uploading a file to Commons failed. Parameter 1 is the error description, which may be in English.</string>
   <string name="contribution_failed_step_p443">Error shown when adding the pronunciation statement (Wikidata property P443) failed. Parameter 1 is the error description, which may be in English. Keep P443 as is.</string>
+  <string name="contribution_show_full_response">Tappable text below the error message of a failed Commons upload. Tapping it opens a dialog with the complete response from the server.</string>
+  <string name="contribution_full_response_title">Title of the dialog showing the complete, untranslated response from Wikimedia Commons to a failed upload.</string>
+  <string name="contribution_full_response_close">Button that closes the dialog showing the complete response to a failed upload.</string>
   <string name="action_rename_and_upload">Button on an upload that failed because the file name is taken: upload it again under a different name.</string>
   <string name="action_discard_this_one">Button on a failed upload: delete this recording and do not upload it.</string>
   <string name="action_leave_for_later">Button: stop trying the failed uploads for now and keep them on the device.</string>

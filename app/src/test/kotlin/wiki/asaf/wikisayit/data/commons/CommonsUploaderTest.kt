@@ -75,6 +75,26 @@ class CommonsUploaderTest {
     }
 
     @Test
+    fun `a Warning result keeps the full response, including the warnings themselves`() {
+        val body = """{"upload":{"result":"Warning","warnings":{"duplicate":["Other.ogg"]},"filekey":"abc"}}"""
+        val exception =
+            assertThrows(MediaWikiApiException::class.java) {
+                runTest { uploaderFor(body).upload(entryWithAudio(), isoCode = "uk", username = "Ijon") }
+            }
+        assertEquals(body, exception.rawBody)
+    }
+
+    @Test
+    fun `a response that isn't JSON is reported with its full text`() {
+        val body = "<html>Our servers are currently under maintenance</html>"
+        val exception =
+            assertThrows(MediaWikiApiException::class.java) {
+                runTest { uploaderFor(body).upload(entryWithAudio(), isoCode = "uk", username = "Ijon") }
+            }
+        assertEquals(body, exception.rawBody)
+    }
+
+    @Test
     fun `a generic API error surfaces its code and message`() {
         val uploader = uploaderFor("""{"error":{"code":"fileexists-no-change","info":"already exists"}}""")
         val exception =
