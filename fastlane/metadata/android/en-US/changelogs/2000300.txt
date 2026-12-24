@@ -1,0 +1,1 @@
+* when an upload to Commons fails, tap the error to see the full response from Commons
