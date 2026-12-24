@@ -1162,7 +1162,8 @@ class RecordingFlowViewModel
             finishContributionIfComplete()
         }
 
-        private fun UploadEntryState.clearFailure() = copy(failedStep = null, failureStatus = null, errorMessage = null)
+        private fun UploadEntryState.clearFailure() =
+            copy(failedStep = null, failureStatus = null, errorMessage = null, errorDetails = null)
 
         private suspend fun runContributionLoop(indices: List<Int>) {
             val profileId = _uiState.value.activeProfile?.profile?.id ?: return
@@ -1243,7 +1244,10 @@ class RecordingFlowViewModel
             error: Throwable,
         ) {
             val (status, message) = classifyUploadFailure(error)
-            updateUploadState(index) { it.copy(failedStep = step, failureStatus = status, errorMessage = message) }
+            val details = if (step == UploadStepFailure.COMMONS) uploadFailureDetails(error) else null
+            updateUploadState(index) {
+                it.copy(failedStep = step, failureStatus = status, errorMessage = message, errorDetails = details)
+            }
             if (status == UploadFailureStatus.WAITING) {
                 _uiState.update { it.copy(connectivityLost = true) }
             }

@@ -1,6 +1,7 @@
 package wiki.asaf.wikisayit.ui.contribution
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,12 +11,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -215,6 +222,10 @@ private fun NeedsAttentionRow(
 ) {
     val colors = LocalWikiSayItColors.current
     val typography = LocalWikiSayItTypography.current
+    var showDetails by rememberSaveable { mutableStateOf(false) }
+    if (showDetails && state.errorDetails != null) {
+        UploadErrorDetailsDialog(details = state.errorDetails, onDismiss = { showDetails = false })
+    }
     BlueprintBox(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
             Row(
@@ -228,19 +239,31 @@ private fun NeedsAttentionRow(
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                 Text(text = filename, style = typography.evidence, color = colors.neutral700)
             }
-            Text(
-                text =
-                    stringResource(
-                        if (state.failedStep == UploadStepFailure.COMMONS) {
-                            R.string.contribution_failed_step_commons
-                        } else {
-                            R.string.contribution_failed_step_p443
-                        },
-                        state.errorMessage.orEmpty(),
-                    ),
-                style = typography.secondary,
-                color = colors.neutral700,
-            )
+            val showDetailsLabel = stringResource(R.string.contribution_show_full_response)
+            val detailsModifier =
+                if (state.errorDetails != null) {
+                    Modifier.clickable(onClickLabel = showDetailsLabel) { showDetails = true }
+                } else {
+                    Modifier
+                }
+            Column(modifier = Modifier.fillMaxWidth().then(detailsModifier)) {
+                Text(
+                    text =
+                        stringResource(
+                            if (state.failedStep == UploadStepFailure.COMMONS) {
+                                R.string.contribution_failed_step_commons
+                            } else {
+                                R.string.contribution_failed_step_p443
+                            },
+                            state.errorMessage.orEmpty(),
+                        ),
+                    style = typography.secondary,
+                    color = colors.neutral700,
+                )
+                if (state.errorDetails != null) {
+                    Text(text = showDetailsLabel, style = typography.secondary, color = colors.accent700)
+                }
+            }
             if (state.failureStatus == UploadFailureStatus.NAME_TAKEN) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     WsSecondaryButton(
@@ -253,6 +276,29 @@ private fun NeedsAttentionRow(
             }
         }
     }
+}
+
+/** The full output of a failed upload, selectable so it can be copied into a bug report. */
+@Composable
+private fun UploadErrorDetailsDialog(
+    details: String,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.contribution_full_response_title)) },
+        text = {
+            // Raw server output is JSON or an exception, so it's left-to-right in every locale.
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                SelectionContainer(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(text = details, style = LocalWikiSayItTypography.current.evidence)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.contribution_full_response_close)) }
+        },
+    )
 }
 
 private fun UploadFailureStatus?.labelRes(): Int =

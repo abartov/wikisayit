@@ -267,6 +267,9 @@
     <string name="contribution_status_waiting">waiting</string>
     <string name="contribution_failed_step_commons">The Commons upload failed: %1$s</string>
     <string name="contribution_failed_step_p443">The Wikidata P443 statement failed: %1$s</string>
+    <string name="contribution_show_full_response">Show full response</string>
+    <string name="contribution_full_response_title">Full upload response</string>
+    <string name="contribution_full_response_close">Close</string>
     <string name="action_rename_and_upload">Rename and upload</string>
     <string name="action_discard_this_one">Discard this one</string>
     <string name="action_leave_for_later">Leave them for later</string>

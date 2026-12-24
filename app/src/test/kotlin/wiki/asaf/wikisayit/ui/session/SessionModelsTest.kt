@@ -31,6 +31,28 @@ class SessionModelsTest {
     }
 
     @Test
+    fun `failure details show the whole JSON response, indented`() {
+        val error = MediaWikiApiException(200, "Warning", "short", """{"upload":{"warnings":{"exists":"מים.ogg"}}}""")
+        val expected =
+            """
+            {
+                "upload": {
+                    "warnings": {
+                        "exists": "מים.ogg"
+                    }
+                }
+            }
+            """.trimIndent()
+        assertEquals(expected, uploadFailureDetails(error))
+    }
+
+    @Test
+    fun `failure details fall back to the raw text, or to the exception when there was no response`() {
+        assertEquals("<html>", uploadFailureDetails(MediaWikiApiException(502, null, null, "<html>")))
+        assertEquals("java.io.IOException: no route", uploadFailureDetails(IOException("no route")))
+    }
+
+    @Test
     fun `an entry is only complete once both real steps have succeeded`() {
         val partial = UploadEntryState(commonsDone = true, categoriesDone = true, p443Done = false)
         val complete = partial.copy(p443Done = true)
