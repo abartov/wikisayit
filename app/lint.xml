@@ -2,6 +2,9 @@
 <lint>
     <!-- Translations arrive incrementally from Translatewiki.net; don't fail the build while they lag. -->
     <issue id="MissingTranslation" severity="warning" />
+    <!-- The summary headline shows its number in a separate Text beside the plural, so translations
+         rightly omit %d. Not fixed in the strings, as Translatewiki.net syncs may overwrite them. -->
+    <issue id="ImpliedQuantity" severity="warning" />
     <!-- values-qq holds Translatewiki.net's message documentation, not a translation; its prose
          would otherwise trip every translation check (argument counts, typography, plurals). -->
     <issue id="all">
